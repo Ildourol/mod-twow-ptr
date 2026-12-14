@@ -112,3 +112,7 @@ Both NPCs (`Keklord` & `Turtle`) are permanently spawned inside or outside the b
 ## Immutability Compliance
 
 This module adheres strictly to **The Unediting Doctrine**. It modifies zero core files in `tortoise-wow` and zero files in `TortoiseBots`. All hooks are implemented via `CreatureScript`, `WorldScript`, and `AllCommandScript`.
+
+## Database Setup (VMaNGOS)
+
+`Database.AutoUpdate.Enabled = 1` in `mangosd.conf` does **not** auto-import this module's SQL files. Import `data/sql/world/*.sql` in filename order into your `mangos` (world) database manually before starting `mangosd`.
