@@ -91,7 +91,7 @@ bool PTRCommandScript::CanExecuteCommand(ChatHandler* handler, char const* cmd, 
         }
         else if (sub == "clean")
         {
-            player->RemoveAllSpellCooldown();
+            player->RemoveAllCooldowns();
             player->SetHealth(player->GetMaxHealth());
             for (int p = 0; p < MAX_POWERS; ++p)
                 player->SetPower(Powers(p), player->GetMaxPower(Powers(p)));

@@ -179,10 +179,11 @@ bool ptr_loot_helper::OnGossipSelect(Player* player, Creature* creature, uint32 
             return false;
 
         creature->SetLootRecipient(player);
-        creature->SetLootIdOverride(creatureTemplate->loot_id);
-        creature->SetGoldOverride(creatureTemplate->gold_min, creatureTemplate->gold_max);
-
         KillCreature(player, creature);
+        creature->loot.clear();
+        creature->loot.FillLoot(creatureTemplate->loot_id, LootTemplates_Creature, player, true);
+        if (creatureTemplate->gold_max >= creatureTemplate->gold_min && creatureTemplate->gold_max > 0)
+            creature->loot.gold = urand(creatureTemplate->gold_min, creatureTemplate->gold_max);
         return true;
     }
 

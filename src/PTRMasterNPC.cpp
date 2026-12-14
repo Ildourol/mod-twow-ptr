@@ -534,7 +534,7 @@ bool ptr_master_npc::OnGossipSelect(Player* player, Creature* creature, uint32 /
     // 3. Reset Cooldowns & Restore Powers
     if (action == ACTION_RESET_POWERS)
     {
-        player->RemoveAllSpellCooldown();
+        player->RemoveAllCooldowns();
         player->SetHealth(player->GetMaxHealth());
         for (int p = 0; p < MAX_POWERS; ++p)
             player->SetPower(Powers(p), player->GetMaxPower(Powers(p)));
