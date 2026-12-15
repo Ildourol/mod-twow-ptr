@@ -1,5 +1,6 @@
 #include "PTRVendorNPC.h"
 #include "PTRConfig.h"
+#include "Objects/Creature.h"
 
 struct ptr_vendor_npcAI : public ScriptedAI
 {

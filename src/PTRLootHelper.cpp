@@ -6,6 +6,8 @@
 #include "Objects/TemporarySummon.h"
 #include "Chat.h"
 #include "ScriptedGossip.h"
+#include "Util.h"
+#include "Utilities/Random.h"
 
 #include <sstream>
 
