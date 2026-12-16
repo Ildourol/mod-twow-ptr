@@ -592,8 +592,7 @@ namespace PTRGearData
     // =========================================================================
     static const std::list<uint32_t> m_lAttunementSpells =
     {
-        21677, // Attunement to the Core (Molten Core)
-        23420  // Blackhand's Command (Blackwing Lair)
+        22877 // Attunement to the Core (Molten Core)
     };
 
     std::list<uint32_t> const& GetAttunementSpells()

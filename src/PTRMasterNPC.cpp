@@ -63,57 +63,60 @@ static Item* FindPlayerItemByEntry(Player* player, uint32 entry)
     return nullptr;
 }
 
+static bool CanUsePTRMasterGossip(Player* player)
+{
+    if (!player)
+        return false;
+
+    WorldSession const* session = player->GetSession();
+    if (!session || session->IsHeadless())
+        return false;
+
+    if (!sPTRConfig.IsEnabled())
+        return false;
+
+    if (sPTRConfig.IsGMOnly() && !player->IsGameMaster())
+        return false;
+
+    return true;
+}
+
+static bool TryLearnValidSpell(Player* player, uint32 spellId)
+{
+    if (!player || !spellId || player->HasSpell(spellId))
+        return false;
+
+    SpellEntry const* spellInfo = sSpellMgr.GetSpellEntry(spellId);
+    if (!spellInfo || !SpellMgr::IsSpellValid(spellInfo, player, false))
+        return false;
+
+    player->LearnSpell(spellId, false);
+    return true;
+}
+
 static void MaximizeRidingSkills(Player* player)
 {
     if (!player)
         return;
 
-    // 1. Learn Journeyman Riding (33391) and Apprentice Riding (33388)
-    if (!player->HasSpell(SPELL_JOURNEYMAN_RIDING))
-        player->LearnSpell(SPELL_JOURNEYMAN_RIDING, false);
-    if (!player->HasSpell(SPELL_APPRENTICE_RIDING))
-        player->LearnSpell(SPELL_APPRENTICE_RIDING, false);
+    // 1. Learn Apprentice Riding (33388) and Journeyman Riding (33391)
+    TryLearnValidSpell(player, SPELL_APPRENTICE_RIDING);
+    TryLearnValidSpell(player, SPELL_JOURNEYMAN_RIDING);
 
     // 2. Set unified Riding skill (SKILL_RIDING = 762) to maximum (150/150, step 2)
-    player->SetSkill(SKILL_RIDING, SKILL_RIDING_MAX_VAL, SKILL_RIDING_MAX_VAL, 2);
+    if (sSkillLineStore.LookupEntry(SKILL_RIDING))
+        player->SetSkill(SKILL_RIDING, SKILL_RIDING_MAX_VAL, SKILL_RIDING_MAX_VAL, 2);
 
-    // 3. Learn all racial riding spells and skills for universal mount compatibility
-    static const struct RacialRidingInfo
-    {
-        uint32 spellId;
-        uint16 skillId;
-    } racialRiding[] = {
-        { 824,   SKILL_RIDING_HORSE },          // Horse Riding (Human)
-        { 825,   SKILL_RIDING_WOLF },           // Wolf Riding (Orc)
-        { 826,   SKILL_RIDING_RAM },            // Ram Riding (Dwarf)
-        { 828,   SKILL_RIDING_TIGER },          // Tiger Riding (Night Elf)
-        { 10861, SKILL_RIDING_RAPTOR },         // Raptor Riding (Troll)
-        { 10906, SKILL_RIDING_UNDEAD_HORSE },   // Undead Horsemanship (Undead)
-        { 10907, SKILL_RIDING_MECHANOSTRIDER }, // Mechanostrider Piloting (Gnome)
-        { 18995, SKILL_RIDING_KODO }            // Kodo Riding (Tauren)
-    };
-
-    for (auto const& rr : racialRiding)
-    {
-        if (!player->HasSpell(rr.spellId))
-            player->LearnSpell(rr.spellId, false);
-        player->SetSkill(rr.skillId, SKILL_RIDING_MAX_VAL, SKILL_RIDING_MAX_VAL);
-    }
-
-    // 4. Teach Paladin / Warlock class mount spells
+    // 3. Teach Paladin / Warlock class mount spells
     if (player->GetClass() == CLASS_PALADIN)
     {
-        if (!player->HasSpell(SPELL_PALADIN_WARHORSE))
-            player->LearnSpell(SPELL_PALADIN_WARHORSE, false);
-        if (!player->HasSpell(SPELL_PALADIN_CHARGER))
-            player->LearnSpell(SPELL_PALADIN_CHARGER, false);
+        TryLearnValidSpell(player, SPELL_PALADIN_WARHORSE);
+        TryLearnValidSpell(player, SPELL_PALADIN_CHARGER);
     }
     else if (player->GetClass() == CLASS_WARLOCK)
     {
-        if (!player->HasSpell(SPELL_WARLOCK_FELSTEED))
-            player->LearnSpell(SPELL_WARLOCK_FELSTEED, false);
-        if (!player->HasSpell(SPELL_WARLOCK_DREADSTEED))
-            player->LearnSpell(SPELL_WARLOCK_DREADSTEED, false);
+        TryLearnValidSpell(player, SPELL_WARLOCK_FELSTEED);
+        TryLearnValidSpell(player, SPELL_WARLOCK_DREADSTEED);
     }
 }
 
@@ -415,11 +418,11 @@ bool ptr_master_npc::OnGossipHello(Player* player, Creature* creature)
     if (!player || !creature)
         return false;
 
-    if (!sPTRConfig.IsEnabled())
-        return false;
-
-    if (sPTRConfig.IsGMOnly() && !player->IsGameMaster())
-        return false;
+    if (!CanUsePTRMasterGossip(player))
+    {
+        CLOSE_GOSSIP_MENU();
+        return true;
+    }
 
     PlayerTalkClass->ClearMenus();
 
@@ -477,7 +480,7 @@ bool ptr_master_npc::OnGossipHello(Player* player, Creature* creature)
     ADD_GOSSIP_ITEM(GOSSIP_ICON_INTERACT_1, "Grant all raid World Buffs", GOSSIP_SENDER_MAIN, ACTION_WORLDBUFF);
     ADD_GOSSIP_ITEM(GOSSIP_ICON_INTERACT_1, "Reset cooldowns & restore full powers", GOSSIP_SENDER_MAIN, ACTION_RESET_POWERS);
     ADD_GOSSIP_ITEM(GOSSIP_ICON_INTERACT_1, "Reset talents (Free respec)", GOSSIP_SENDER_MAIN, ACTION_RESET_TALENTS);
-    ADD_GOSSIP_ITEM(GOSSIP_ICON_INTERACT_1, "Attune me to all raids & maximize reputations", GOSSIP_SENDER_MAIN, ACTION_ATTUNEMENTS);
+    ADD_GOSSIP_ITEM(GOSSIP_ICON_INTERACT_1, "Molten Core spell & raid reputations", GOSSIP_SENDER_MAIN, ACTION_ATTUNEMENTS);
     ADD_GOSSIP_ITEM(GOSSIP_ICON_INTERACT_1, "Enchant all my equipped gear", GOSSIP_SENDER_MAIN, ACTION_ENCHANT_GEAR);
     ADD_GOSSIP_ITEM(GOSSIP_ICON_INTERACT_1, "Teach maximum Riding skills (Journeyman 150)", GOSSIP_SENDER_MAIN, ACTION_MAX_RIDING);
     ADD_GOSSIP_ITEM(GOSSIP_ICON_TALK, "Teleport to Raid Boss Encounters...", GOSSIP_SENDER_MAIN, ACTION_TELEPORT_MENU);
@@ -490,6 +493,12 @@ bool ptr_master_npc::OnGossipSelect(Player* player, Creature* creature, uint32 /
 {
     if (!player || !creature)
         return false;
+
+    if (!CanUsePTRMasterGossip(player))
+    {
+        CLOSE_GOSSIP_MENU();
+        return true;
+    }
 
     // Handle Teleportation Menu Sub-Page
     if (action == ACTION_TELEPORT_MENU)
@@ -560,8 +569,7 @@ bool ptr_master_npc::OnGossipSelect(Player* player, Creature* creature, uint32 /
         {
             for (auto const& attuneSpell : PTRGearData::GetAttunementSpells())
             {
-                if (!player->HasSpell(attuneSpell))
-                    player->LearnSpell(attuneSpell, false);
+                TryLearnValidSpell(player, attuneSpell);
             }
         }
 
@@ -578,7 +586,7 @@ bool ptr_master_npc::OnGossipSelect(Player* player, Creature* creature, uint32 /
         }
 
         if (player->GetSession() && !player->GetSession()->IsHeadless())
-            ChatHandler(player).PSendSysMessage("|cff00ff00[PTR Master]|r Raid attunements and exalted reputations granted!");
+            ChatHandler(player).PSendSysMessage("|cff00ff00[PTR Master]|r Enabled raid benefits applied. Normal raid entry requirements still apply.");
         return true;
     }
 
