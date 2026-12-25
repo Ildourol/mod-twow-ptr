@@ -12,6 +12,7 @@
 #include "Objects/Player.h"
 #include "ScriptedGossip.h"
 #include "Spells/SpellMgr.h"
+#include "WorldSession.h"
 
 #ifndef PlayerTalkClass
 #define PlayerTalkClass (player->PlayerTalkClass)
@@ -75,7 +76,7 @@ static bool CanUsePTRMasterGossip(Player* player)
     if (!sPTRConfig.IsEnabled())
         return false;
 
-    if (sPTRConfig.IsGMOnly() && !player->IsGameMaster())
+    if (sPTRConfig.IsGMOnly() && session->GetSecurity() < SEC_MODERATOR)
         return false;
 
     return true;

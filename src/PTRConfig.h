@@ -29,7 +29,7 @@ private:
     PTRConfig() = default;
 
     bool m_enabled{ true };
-    bool m_gmOnly{ false };
+    bool m_gmOnly{ true };
     uint32_t m_goldAmount{ 10000000 };
     bool m_giveBags{ true };
     bool m_maxSkills{ true };

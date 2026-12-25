@@ -26,9 +26,9 @@ A complete developer and PTR raid testing automation suite for the **Turtle WoW 
   - Grants Dragonslayer, Spirit of Zandalar, Warchief's Blessing, Dire Maul tributes, Songflower, and Sayge's Fortune.
 * **Multi-Raid Boss Teleporter Hub**:
   - Instant teleportation to Scarlet Citadel (High Inquisitor Mariella), Naxxramas, Temple of Ahn'Qiraj (AQ40), Blackwing Lair, Molten Core, Tower of Karazhan, Emerald Sanctum, and Testing Grounds.
-* **Consumables Vendor NPC (`Turtle`, Entry 2000101)**:
+* **Consumables Vendor NPC (`Turtle`, Entry 7300101)**:
   - Sells 40+ flasks, combat elixirs, protection potions, free action potions, dark runes, oils, sharpening stones, totems, and food buffs.
-* **Simulated Boss Dummy Loot Generator (`Loot Helper Dummy`, Entry 1001000)**:
+* **Simulated Boss Dummy Loot Generator (`Loot Helper Dummy`, Entry 7300102)**:
   - Summons a simulated dummy for any raid boss (`.loothelper <entry>`).
   - Allows raids to test real boss loot table drops, rolling, master looter assignment, and client addon parsing without combat.
 * **In-Game Commands**:
@@ -72,7 +72,7 @@ Install on a test realm.
 | Setting | Default | Description |
 |:---|:---:|:---|
 | `PTR.Enable` | `1` | Master toggle enabling or disabling the PTR Master module. |
-| `PTR.GMOnly` | `0` | If `1`, only accounts with GM privileges (`gmlevel >= 1`) can use PTR gossip. |
+| `PTR.GMOnly` | `1` | If `1`, only accounts with GM privileges (`security >= 1`, `SEC_MODERATOR`) can use PTR gossip and commands. |
 | `PTR.GoldAmount` | `10000000` | Copper amount given on boost (10000000 copper = 1000 gold). |
 | `PTR.GiveBags` | `1` | Automatically equips four 16-slot bags (or 3 bags + quiver for hunters). |
 | `PTR.MaxSkills` | `1` | Updates weapon skills, defense, and class skills to 300. |
@@ -91,10 +91,12 @@ Install on a test realm.
 ## In-Game Commands
 
 * `.ptr` - Shows command usage.
-* `.ptr spawn` - Summons `Keklord Faelan Tordring` (Entry 2000100).
-* `.ptr vendor` - Summons `Turtle` Consumables Vendor (Entry 2000101).
+* `.ptr spawn` - Summons `Keklord Faelan Tordring` (Entry 7300100).
+* `.ptr vendor` - Summons `Turtle` Consumables Vendor (Entry 7300101).
 * `.ptr clean` - Resets cooldowns and powers.
-* `.loothelper [creature_entry]` - Summons `Loot Helper Dummy` (Entry 1001000) mimicking the specified boss.
+* `.loothelper [creature_entry]` - Summons `Loot Helper Dummy` (Entry 7300102) mimicking the specified boss.
+
+All PTR commands require `PTR.Enable = 1`. When `PTR.GMOnly = 1` (the default), `.ptr` commands require account security level `>= 1` (`SEC_MODERATOR`); `.loothelper` additionally honors `PTR.LootHelper.GMOnly` with the same account-security check.
 
 ---
 

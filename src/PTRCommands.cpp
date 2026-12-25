@@ -6,9 +6,23 @@
 #include "Maps/Map.h"
 #include "Objects/Player.h"
 #include "ObjectMgr.h"
+#include "WorldSession.h"
 
+#include <cstdlib>
 #include <cstring>
 #include <string>
+
+namespace
+{
+    bool HasGMPrivileges(Player const* player)
+    {
+        if (!player)
+            return false;
+
+        WorldSession const* session = player->GetSession();
+        return session && session->GetSecurity() >= SEC_MODERATOR;
+    }
+}
 
 PTRCommandScript::PTRCommandScript()
     : AllCommandScript("PTRCommandScript")
@@ -26,6 +40,18 @@ bool PTRCommandScript::CanExecuteCommand(ChatHandler* handler, char const* cmd, 
 
     if (strcmp(cmd, "ptr") == 0)
     {
+        if (!sPTRConfig.IsEnabled())
+        {
+            handler->SendSysMessage("The PTR system is disabled by server configuration.");
+            return false;
+        }
+
+        if (sPTRConfig.IsGMOnly() && !HasGMPrivileges(player))
+        {
+            handler->SendSysMessage("You do not have permission to use PTR commands.");
+            return false;
+        }
+
         std::string rest = argsIn ? argsIn : "";
         auto const takeWord = [&rest]() -> std::string
         {
@@ -41,12 +67,6 @@ bool PTRCommandScript::CanExecuteCommand(ChatHandler* handler, char const* cmd, 
 
         if (sub == "spawn")
         {
-            if (sPTRConfig.IsGMOnly() && !player->IsGameMaster())
-            {
-                handler->SendSysMessage("You do not have permission to spawn PTR NPCs.");
-                return false;
-            }
-
             Creature* master = player->SummonCreature(
                 NPC_PTR_MASTER,
                 player->GetPositionX(),
@@ -66,12 +86,6 @@ bool PTRCommandScript::CanExecuteCommand(ChatHandler* handler, char const* cmd, 
         }
         else if (sub == "vendor")
         {
-            if (sPTRConfig.IsGMOnly() && !player->IsGameMaster())
-            {
-                handler->SendSysMessage("You do not have permission to spawn PTR NPCs.");
-                return false;
-            }
-
             Creature* vendor = player->SummonCreature(
                 NPC_PTR_VENDOR,
                 player->GetPositionX(),
@@ -111,13 +125,19 @@ bool PTRCommandScript::CanExecuteCommand(ChatHandler* handler, char const* cmd, 
     }
     else if (strcmp(cmd, "loothelper") == 0)
     {
+        if (!sPTRConfig.IsEnabled())
+        {
+            handler->SendSysMessage("The PTR system is disabled by server configuration.");
+            return false;
+        }
+
         if (!sPTRConfig.IsLootHelperEnabled())
         {
             handler->SendSysMessage("The Loot Helper system is disabled by server configuration.");
             return false;
         }
 
-        if (sPTRConfig.IsLootHelperGMOnly() && !player->IsGameMaster())
+        if (sPTRConfig.IsLootHelperGMOnly() && !HasGMPrivileges(player))
         {
             handler->SendSysMessage("You do not have permission to use the loot helper command.");
             return false;

@@ -7,9 +7,12 @@
 # Default: 1 (Enabled)
 PTR.Enable = 1
 
-# If enabled, only characters with Game Master status (gmlevel >= 1) can access PTR NPC gossip.
-# Default: 0 (Available to all players on PTR)
-PTR.GMOnly = 0
+# If enabled, only accounts with Game Master privileges (security level >= 1,
+# SEC_MODERATOR) can use PTR gossip and PTR commands. Keep this enabled on any
+# realm where regular players must not grant themselves free level 60, BiS gear,
+# gold or world buffs.
+# Default: 1 (GM accounts only)
+PTR.GMOnly = 1
 
 # Amount of copper given to boosted characters (10000000 copper = 1000 gold).
 # Default: 10000000
@@ -51,7 +54,7 @@ PTR.MaxRaidReputations = 1
 # Default: 0 (Allow solo developers/testers to teleport)
 PTR.RaidTeleport.RequireFullGroup = 0
 
-# Enable the Boss Dummy Loot Helper system (.loothelper command and NPC 1001000).
+# Enable the Boss Dummy Loot Helper system (.loothelper command and NPC 7300102).
 # Default: 1 (Enabled)
 PTR.LootHelper.Enabled = 1
 

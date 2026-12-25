@@ -11,7 +11,7 @@ PTRConfig& PTRConfig::Instance()
 void PTRConfig::Load()
 {
     m_enabled              = sConfig.GetBoolDefault("PTR.Enable", true);
-    m_gmOnly               = sConfig.GetBoolDefault("PTR.GMOnly", false);
+    m_gmOnly               = sConfig.GetBoolDefault("PTR.GMOnly", true);
     m_goldAmount           = static_cast<uint32_t>(sConfig.GetIntDefault("PTR.GoldAmount", 10000000));
     m_giveBags             = sConfig.GetBoolDefault("PTR.GiveBags", true);
     m_maxSkills            = sConfig.GetBoolDefault("PTR.MaxSkills", true);

@@ -8,12 +8,25 @@
 #include "ScriptedGossip.h"
 #include "Util.h"
 #include "Utilities/Random.h"
+#include "WorldSession.h"
 
 #include <sstream>
 
 #ifndef PlayerTalkClass
 #define PlayerTalkClass (player->PlayerTalkClass)
 #endif
+
+namespace
+{
+    bool HasGMPrivileges(Player const* player)
+    {
+        if (!player)
+            return false;
+
+        WorldSession const* session = player->GetSession();
+        return session && session->GetSecurity() >= SEC_MODERATOR;
+    }
+}
 
 ptr_loot_helperAI::ptr_loot_helperAI(Creature* creature)
     : ScriptedAI(creature)
@@ -73,14 +86,18 @@ bool ptr_loot_helper::OnGossipHello(Player* player, Creature* creature)
     if (!player || !creature)
         return false;
 
-    if (!sPTRConfig.IsLootHelperEnabled())
-        return false;
+    if (!sPTRConfig.IsEnabled() || !sPTRConfig.IsLootHelperEnabled())
+    {
+        CLOSE_GOSSIP_MENU();
+        return true;
+    }
 
     ptr_loot_helperAI* ai = dynamic_cast<ptr_loot_helperAI*>(creature->AI());
     if (!ai)
         return false;
 
-    if (!ai->IsVisibleToPlayers() && !player->IsGameMaster())
+    bool const isGM = HasGMPrivileges(player);
+    if (!ai->IsVisibleToPlayers() && !isGM)
     {
         CLOSE_GOSSIP_MENU();
         return false;
@@ -91,7 +108,7 @@ bool ptr_loot_helper::OnGossipHello(Player* player, Creature* creature)
     if (ai->GetCreatureEntry() == 0)
     {
         ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, "This helper must be spawned via '.loothelper <entry>' while targeting a boss.", GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF);
-        if (player->IsGameMaster())
+        if (isGM)
             ADD_GOSSIP_ITEM(GOSSIP_ICON_BATTLE, "Erase me.", GOSSIP_SENDER_MAIN, GOSSIP_ERASE_ME);
         SEND_GOSSIP_MENU(TEXT_PTR_LOOT_HELPER, creature->GetGUID());
         return true;
@@ -101,13 +118,13 @@ bool ptr_loot_helper::OnGossipHello(Player* player, Creature* creature)
     if (!creatureTemplate)
     {
         ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, "Invalid boss creature entry.", GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF);
-        if (player->IsGameMaster())
+        if (isGM)
             ADD_GOSSIP_ITEM(GOSSIP_ICON_BATTLE, "Erase me.", GOSSIP_SENDER_MAIN, GOSSIP_ERASE_ME);
         SEND_GOSSIP_MENU(TEXT_PTR_LOOT_HELPER, creature->GetGUID());
         return true;
     }
 
-    if (player->IsGameMaster())
+    if (isGM)
     {
         std::stringstream ss;
         ss << "Target Boss: " << creatureTemplate->name << " (Entry " << ai->GetCreatureEntry() << ")\n";
@@ -117,7 +134,7 @@ bool ptr_loot_helper::OnGossipHello(Player* player, Creature* creature)
 
     ADD_GOSSIP_ITEM(GOSSIP_ICON_INTERACT_1, "Generate boss loot and make dummy lootable.", GOSSIP_SENDER_MAIN, GOSSIP_GENERATE_LOOT_CONFIRM);
 
-    if (player->IsGameMaster())
+    if (isGM)
     {
         if (ai->IsVisibleToPlayers())
             ADD_GOSSIP_ITEM(GOSSIP_ICON_INTERACT_1, "Hide dummy from players.", GOSSIP_SENDER_MAIN, GOSSIP_HIDE_FROM_PLAYERS);
@@ -136,29 +153,36 @@ bool ptr_loot_helper::OnGossipSelect(Player* player, Creature* creature, uint32 
     if (!player || !creature)
         return false;
 
+    if (!sPTRConfig.IsEnabled() || !sPTRConfig.IsLootHelperEnabled())
+    {
+        CLOSE_GOSSIP_MENU();
+        return true;
+    }
+
     ptr_loot_helperAI* ai = dynamic_cast<ptr_loot_helperAI*>(creature->AI());
     if (!ai)
         return false;
 
-    if (!ai->IsVisibleToPlayers() && !player->IsGameMaster())
+    bool const isGM = HasGMPrivileges(player);
+    if (!ai->IsVisibleToPlayers() && !isGM)
     {
         CLOSE_GOSSIP_MENU();
         return false;
     }
 
-    if (action == GOSSIP_HIDE_FROM_PLAYERS && player->IsGameMaster())
+    if (action == GOSSIP_HIDE_FROM_PLAYERS && isGM)
     {
         ai->SetPlayerVisibility(false);
         CLOSE_GOSSIP_MENU();
         return true;
     }
-    else if (action == GOSSIP_SHOW_TO_PLAYERS && player->IsGameMaster())
+    else if (action == GOSSIP_SHOW_TO_PLAYERS && isGM)
     {
         ai->SetPlayerVisibility(true);
         CLOSE_GOSSIP_MENU();
         return true;
     }
-    else if (action == GOSSIP_ERASE_ME && player->IsGameMaster())
+    else if (action == GOSSIP_ERASE_ME && isGM)
     {
         CLOSE_GOSSIP_MENU();
         EraseCreature(player, creature);

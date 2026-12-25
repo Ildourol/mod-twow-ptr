@@ -40,10 +40,11 @@ struct RaidLocation
     float o;
 };
 
-// Target creature entries
-static constexpr uint32_t NPC_PTR_MASTER      = 2000100;
-static constexpr uint32_t NPC_PTR_VENDOR      = 2000101;
-static constexpr uint32_t NPC_PTR_LOOT_HELPER = 1001000;
+// Target creature entries. Reserved PTR block 7300100-7300145, verified unused
+// against the core world dump, core SQL migrations and sibling modules.
+static constexpr uint32_t NPC_PTR_MASTER      = 7300100;
+static constexpr uint32_t NPC_PTR_VENDOR      = 7300101;
+static constexpr uint32_t NPC_PTR_LOOT_HELPER = 7300102;
 
 // Default items & visual spells
 static constexpr uint32_t ITEM_BAG            = 4500;  // Traveler's Backpack (16 slot)
@@ -62,9 +63,9 @@ static constexpr uint32_t SPELL_PALADIN_CHARGER       = 23214;
 static constexpr uint32_t SPELL_WARLOCK_FELSTEED      = 5784;
 static constexpr uint32_t SPELL_WARLOCK_DREADSTEED    = 23161;
 
-// Gossip Text entries
-static constexpr uint32_t TEXT_PTR_MASTER_GREETING = 1000100;
-static constexpr uint32_t TEXT_PTR_LOOT_HELPER     = 1001000;
+// Gossip Text entries (npc_text.ID / broadcast_text.entry)
+static constexpr uint32_t TEXT_PTR_MASTER_GREETING = 7300110;
+static constexpr uint32_t TEXT_PTR_LOOT_HELPER     = 7300111;
 
 // Gossip action offsets
 enum PTRGossipActions : uint32_t
