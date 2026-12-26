@@ -118,3 +118,7 @@ This module adheres strictly to **The Unediting Doctrine**. It modifies zero cor
 ## Database Setup (VMaNGOS)
 
 `Database.AutoUpdate.Enabled = 1` in `mangosd.conf` does **not** auto-import this module's SQL files. Import `data/sql/world/*.sql` in filename order into your `mangos` (world) database manually before starting `mangosd`.
+
+## License
+
+This module is licensed under the **GNU General Public License v2 or later (`GPL-2.0-or-later`)**, matching `Ildourol/core`. See [LICENSE](LICENSE) for the full text.
